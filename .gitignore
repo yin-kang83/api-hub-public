@@ -1,0 +1,7 @@
+# 运行产物与本地数据（不入库）
+var/
+*.log
+.pytest_cache/
+__pycache__/
+*.pyc
+.venv/
