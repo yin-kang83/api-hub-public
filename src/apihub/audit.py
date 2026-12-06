@@ -57,10 +57,25 @@ class AuditLog:
             fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
 
     def tail(self, n: int = 20) -> list[dict]:
+        """读最近 n 条；坏行跳过，不让整份审计不可读。
+
+        审计日志是追加写的，进程被强杀可能留下半行；
+        一行坏掉不该让整份审计读不出来（此前直接抛 JSONDecodeError）。
+        """
         if not self.path.is_file():
             return []
+        if n <= 0:
+            return []
         lines = self.path.read_text(encoding="utf-8").splitlines()[-n:]
-        return [json.loads(line) for line in lines if line.strip()]
+        rows: list[dict] = []
+        for line in lines:
+            if not line.strip():
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+        return rows
 
 
 def now_ms() -> float:
