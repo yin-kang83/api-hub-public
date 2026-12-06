@@ -26,8 +26,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 #: git 可执行文件（本机 git 不在 PATH 时回退到固定路径）
+_GIT_FALLBACKS = (
+    Path(r"D:	ools\git\cmd\git.exe"),
+    Path("/usr/bin/git"),
+    Path("/usr/local/bin/git"),
+)
 GIT = shutil.which("git") or next(
-    shutil.which("git") if c.is_file()),
+    (str(p) for p in _GIT_FALLBACKS if p.is_file()),
     "git",
 )
 
